@@ -2,22 +2,18 @@
 
 [ext_resource type="Script" uid="uid://cef1kwaivjcta" path="res://boid.gd" id="1_g7hsx"]
 [ext_resource type="Script" uid="uid://cbafjbwp2jn6" path="res://target.gd" id="2_q6o6m"]
+[ext_resource type="Script" uid="uid://dwkqufuqr2p0t" path="res://path_3d.gd" id="3_p2fuv"]
 [ext_resource type="Script" uid="uid://c4ceu1f2nid34" path="res://path_follow_3d.gd" id="3_tgpyc"]
+[ext_resource type="Script" uid="uid://bfp81k48tkeh0" path="res://camera.gd" id="5_dik45"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7qd4g"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p2fuv"]
 
-[sub_resource type="Sky" id="Sky_g7hsx"]
-sky_material = SubResource("ProceduralSkyMaterial_7qd4g")
+[sub_resource type="Sky" id="Sky_dik45"]
+sky_material = SubResource("ProceduralSkyMaterial_p2fuv")
 
-[sub_resource type="Environment" id="Environment_q6o6m"]
-background_mode = 1
-sky = SubResource("Sky_g7hsx")
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-tonemap_mode = 2
-glow_enabled = true
+[sub_resource type="Environment" id="Environment_6jdi2"]
+background_mode = 2
+sky = SubResource("Sky_dik45")
 
 [sub_resource type="BoxMesh" id="BoxMesh_7qd4g"]
 size = Vector3(0.1, 0.1, 0.5)
@@ -55,7 +51,7 @@ point_count = 10
 [node name="seek_scene" type="Node3D" unique_id=1579189192]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1711712720]
-environment = SubResource("Environment_q6o6m")
+environment = SubResource("Environment_6jdi2")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1043279064]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
@@ -68,14 +64,19 @@ offset_right = 171.0
 offset_bottom = 139.0
 text = "Position:"
 
-[node name="boid" type="CharacterBody3D" parent="." unique_id=783108805 node_paths=PackedStringArray("target")]
+[node name="boid" type="CharacterBody3D" parent="." unique_id=783108805 node_paths=PackedStringArray("target", "path", "pos_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 script = ExtResource("1_g7hsx")
 target = NodePath("../target")
-speed = 1.0
-max_speed = 1.0
+max_speed = 5.0
 slowing_distance = 4.0
 banking = 5.0
+seek_enabled = false
+arrive_enabled = false
+path_follow_enabled = true
+player_steering_force = 1.0
+path = NodePath("../Path3D")
+pos_label = NodePath("../pos_label")
 
 [node name="box" type="MeshInstance3D" parent="boid" unique_id=1847198114]
 mesh = SubResource("BoxMesh_7qd4g")
@@ -113,6 +114,7 @@ autostart = true
 [node name="Path3D" type="Path3D" parent="." unique_id=270280214]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2354813, 0)
 curve = SubResource("Curve3D_q6o6m")
+script = ExtResource("3_p2fuv")
 
 [node name="PathFollow3D" type="PathFollow3D" parent="Path3D" unique_id=839837693]
 transform = Transform3D(-0.7887163, 0, 0.61475253, 0, 1, 0, -0.61475253, 0, -0.7887163, -26.957905, 0, -12.22068)
@@ -121,7 +123,9 @@ script = ExtResource("3_tgpyc")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Path3D/PathFollow3D" unique_id=1614593539]
 mesh = SubResource("BoxMesh_q6o6m")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=325245612]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -27.181686, 31.30457, -12.966545)
+[node name="Camera3D" type="Camera3D" parent="." unique_id=325245612 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.3512478, 7.9179473, -1.2040539)
+script = ExtResource("5_dik45")
+target = NodePath("../boid")
 
 [connection signal="timeout" from="target/Timer" to="target" method="_on_timer_timeout"]
